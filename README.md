@@ -1,58 +1,49 @@
+# CDK Multistack Project
 
-# Welcome to your CDK Python project!
+This project demonstrates how to deploy multiple CDK stacks from a single application, each with different configurations.
 
-This is a blank project for CDK development with Python.
+## Project Overview
 
-The `cdk.json` file tells the CDK Toolkit how to execute your app.
+This CDK application creates two separate stacks that deploy S3 buckets in different AWS regions with different encryption settings.
 
-This project is set up like a standard Python project.  The initialization
-process also creates a virtualenv within this project, stored under the `.venv`
-directory.  To create the virtualenv it assumes that there is a `python3`
-(or `python` for Windows) executable in your path with access to the `venv`
-package. If for any reason the automatic creation of the virtualenv fails,
-you can create the virtualenv manually.
+## Project Structure
 
-To manually create a virtualenv on MacOS and Linux:
+### `app.py`
 
-```
-$ python3 -m venv .venv
-```
+The main entry point that defines and instantiates multiple stacks:
 
-After the init process completes and the virtualenv is created, you can use the following
-step to activate your virtualenv.
+- **WestCdkStack**: Deployed to the default AWS region (from `CDK_DEFAULT_REGION` environment variable) with an unencrypted S3 bucket
+- **EastCdkStack**: Deployed to `us-east-1` region with a KMS-encrypted S3 bucket
 
-```
-$ source .venv/bin/activate
-```
+Both stacks use the same account (from `CDK_DEFAULT_ACCOUNT` environment variable) but can be configured with different regions and encryption settings.
 
-If you are a Windows platform, you would activate the virtualenv like this:
+### `cdk_multistack/cdk_multistack_stack.py`
 
-```
-% .venv\Scripts\activate.bat
-```
+Defines the `CdkMultistackStack` class that creates an S3 bucket with configurable encryption:
 
-Once the virtualenv is activated, you can install the required dependencies.
+- **`encrypt_bucket` parameter**: A boolean flag that determines whether the bucket should be encrypted
+  - If `True`: Creates an S3 bucket with KMS-managed encryption (SSE-KMS)
+  - If `False`: Creates an unencrypted S3 bucket
+- Both bucket configurations use `RemovalPolicy.DESTROY` to allow easy cleanup during development
 
-```
-$ pip install -r requirements.txt
+## Usage
+
+Deploy all stacks:
+
+```bash
+cdk deploy --all
 ```
 
-At this point you can now synthesize the CloudFormation template for this code.
+Deploy a specific stack:
 
+```bash
+cdk deploy WestCdkStack
+cdk deploy EastCdkStack
 ```
-$ cdk synth
+
+List all stacks:
+
+```bash
+cdk ls
 ```
 
-To add additional dependencies, for example other CDK libraries, just add
-them to your `setup.py` file and rerun the `pip install -r requirements.txt`
-command.
-
-## Useful commands
-
- * `cdk ls`          list all stacks in the app
- * `cdk synth`       emits the synthesized CloudFormation template
- * `cdk deploy`      deploy this stack to your default AWS account/region
- * `cdk diff`        compare deployed stack with current state
- * `cdk docs`        open CDK documentation
-
-Enjoy!
